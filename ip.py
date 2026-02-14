@@ -1,9 +1,9 @@
 from enum import Enum
 
 class AddressType(Enum):
-    PRIVATE = 1
-    PUBLIC = 2
-    SPECIAL = 3
+    PRIVATE = "Private"
+    PUBLIC = "Public"
+    SPECIAL = "Special"
 
 
 class IP():
@@ -13,23 +13,30 @@ class IP():
     
     @address.setter
     def address(self,value):
+        if isinstance(value, str):
+            value = self._parse_string(value)
+
         if self._is_valid(value):
-            self.address = value
+            self._address = value
+
+    def _parse_string(self, address_str):
+        parts = address_str.split('.')
+        return [int(part) for part in parts]
     
     def _is_valid(self, value):
         ## Check if adress has 4 bytes
         if len(value) != 4:
-            raise ValueError(f"Invalid Byte Count: {value}")
+            raise ValueError(f"Invalid Byte Count: {len(value)}, it should be 4")
 
         ## Check if each byte is in between 0 and 255
         for i in value:
             if i < 0 or i > 255:
-                raise ValueError(f"Invalid range, outside of 0 and 255: {value}")
+                raise ValueError(f"Invalid range, outside of 0 and 255: {i}")
             
         return True
     
     @property
-    def addressType(self, address):
+    def addressType(self):
         ## Assumes input is a valid IP
 
         specialList = [ 
@@ -40,24 +47,24 @@ class IP():
 
         # Private range
         ## 192.168.X.X range
-        if address[0] == 192 and address[1] == 168:
+        if self._address[0] == 192 and self._address[1] == 168:
             return AddressType.PRIVATE
         
         ## 10.X.X.X range
-        if address[0] == 10:
+        if self._address[0] == 10:
             return AddressType.PRIVATE
         
         ## 172.16-31.X.X range
-        if address[0] == 172:
-            if address[1] >= 16 and address[1] <= 31:
+        if self._address[0] == 172:
+            if self._address[1] >= 16 and self._address[1] <= 31:
                 return AddressType.PRIVATE
             
         # Special range:
         ## Preset IPs
-        if address in specialList:
+        if self._address in specialList:
             return AddressType.SPECIAL
         
-        if address[0] == 127:
+        if self._address[0] == 127:
             return AddressType.SPECIAL
 
         ## All other IPs are public:
@@ -65,6 +72,9 @@ class IP():
     
     def __init__(self, address):
         self.address = address
+
+    def __repr__(self):
+        return f"Address: {'.'.join(map(str, self.address))},\tType: {self.addressType.name}"
 
         
 
