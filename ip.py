@@ -5,14 +5,9 @@ class AddressType(Enum):
     PUBLIC = 2
     SPECIAL = 3
 
-class IP():
-    address = []
-    addressType = AddressType()
+def setAdressType(address):
+        ## Assumes input is a valid IP
 
-    def __init__(address):
-        address = address
-
-    def setAdressType(address):
         specialList = [ 
             [0,0,0,0],
             [255,255,255,255],
@@ -38,11 +33,47 @@ class IP():
         if address in specialList:
             return AddressType.SPECIAL
         
-        
+        if address[0] == 127:
+            return AddressType.SPECIAL
 
-                
-
-
+        ## All other IPs are public:
         return AddressType.PUBLIC
+
+class IP():
+    @property
+    def address(self):
+        return self._address
+    
+    @address.setter
+    def address(self,value):
+        if self._is_valid(value):
+            self.address = value
+    
+    def _is_valid(self, value):
+        ## Check if adress has 4 bytes
+        if len(value) != 4:
+            raise ValueError(f"Invalid Byte Count: {value}")
+
+        ## Check if each byte is in between 0 and 255
+        for i in value:
+            if i < 0 or i > 255:
+                raise ValueError(f"Invalid range, outside of 0 and 255: {value}")
+            
+        return True
+    
+    @property
+    def addressType(self):
+        return self._addressType
+    
+    def 
+
+
+    def __init__(self, address):
+        self.address = address
+        self.addressType = setAdressType(address)
+
+    
+
+
 
     
